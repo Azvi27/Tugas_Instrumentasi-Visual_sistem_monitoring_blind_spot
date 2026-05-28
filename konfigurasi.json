@@ -1,0 +1,11 @@
+{
+    "FOCAL_LENGTH_WIDTH": 24.84,
+    "PIXEL_Y2_BATAS": 456,
+    "JARAK_BAHAYA": 0.03,
+    "LEBAR_RIIL": {
+        "person": 0.5,
+        "motorcycle": 0.7,
+        "car": 1.8,
+        "bicycle": 0.6
+    }
+}

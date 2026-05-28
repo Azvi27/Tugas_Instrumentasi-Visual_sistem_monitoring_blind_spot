@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistem Monitoring & Kalibrasi Blind Spot</title>
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: #151d30;
+            --accent-cyan: #00f0ff;
+            --accent-orange: #ffaa00;
+            --border-color: #243454;
+        }
+        body { 
+            background: var(--bg-main); 
+            color: #e2e8f0; 
+            font-family: 'Segoe UI', sans-serif; 
+            margin: 0; 
+            padding: 30px;
+        }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { color: #fff; font-size: 26px; text-transform: uppercase; margin: 0; }
+        .dashboard { display: flex; gap: 30px; justify-content: center; max-width: 1200px; margin: 0 auto; }
+        .video-panel { flex: 1; max-width: 640px; }
+        .live-stream { border: 2px solid var(--border-color); border-radius: 12px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .control-panel { width: 380px; display: flex; flex-direction: column; gap: 20px; }
+        .card { background: var(--bg-card); padding: 24px; border-radius: 12px; border: 1px solid var(--border-color); }
+        h3 { color: #fff; margin: 0 0 15px 0; font-size: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        label { display: block; margin: 14px 0 6px; font-size: 13px; color: #94a3b8; }
+        input, select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); background: #0f1524; color: white; box-sizing: border-box; }
+        button { background: var(--accent-cyan); color: #0b0f19; border: none; padding: 12px; width: 100%; border-radius: 6px; font-weight: bold; margin-top: 15px; cursor: pointer; text-transform: uppercase; }
+        button:hover { background: #00d8e6; }
+        .btn-warning { background: var(--accent-orange); }
+        .btn-warning:hover { background: #e69900; }
+        .log-box { background: #0f1524; padding: 10px; border-radius: 6px; font-size: 13px; color: #00f0ff; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Sistem Instrumentasi Monitoring Blind Spot Truk</h1>
+        <p style="color: #64748b; margin: 5px 0 0 0;">Fakultas Teknik - Universitas Gadjah Mada</p>
+    </div>
+    
+    <div class="dashboard">
+        <div class="video-panel">
+            <img src="/video_feed" class="live-stream"/>
+        </div>
+        
+        <div class="control-panel">
+            <div class="card">
+                <h3>🎯 KALIBRASI GEOMETRI DINAMIS</h3>
+                <label>Pilih Objek Acuan:</label>
+                <select id="target_object">
+                    <option value="person">PERSON (Lebar: 0.5m)</option>
+                    <option value="motorcycle">MOTORCYCLE (Lebar: 0.7m)</option>
+                    <option value="car">CAR (Lebar: 1.8m)</option>
+                </select>
+                
+                <label>Jarak Pengukuran Manual (Meter):</label>
+                <input type="number" step="0.1" id="actual_distance" value="2.0">
+                
+                <button onclick="jalankanKalibrasi()">Jalankan Kalibrasi</button>
+                <div id="log_kalibrasi" class="log-box">Status: Ready</div>
+            </div>
+            
+            <div class="card">
+                <h3>⚠️ AMBANG BATAS ALARM</h3>
+                <label>Set Jarak Minimal Aman (Meter):</label>
+                <input type="number" step="0.1" id="danger_zone" value="2.5">
+                <button onclick="simpanPengaturan()" class="btn-warning">Simpan Parameter</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi AJAX agar Klik Tombol Langsung Responsif Berfungsi tanpa Reload
+        function jalankanKalibrasi() {
+            let obj = document.getElementById('target_object').value;
+            let dist = document.getElementById('actual_distance').value;
+            document.getElementById('log_kalibrasi').innerText = "Memproses kalibrasi...";
+
+            fetch('/api/kalibrasi', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ target_object: obj, actual_distance: dist })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    document.getElementById('log_kalibrasi').innerText = "Sukses! F_width baru: " + data.focal_length.toFixed(2) + " px";
+                } else {
+                    document.getElementById('log_kalibrasi').innerText = "Gagal: " + data.message;
+                }
+            });
+        }
+
+        function simpanPengaturan() {
+            let zone = document.getElementById('danger_zone').value;
+            fetch('/api/pengaturan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ danger_zone: zone })
+            })
+            .then(res => res.json())
+            .then(data => { alert("Parameter jarak bahaya berhasil diubah ke: " + zone + " Meter"); });
+        }
+    </script>
+</body>
+</html>
