@@ -39,7 +39,7 @@ proyek_blindspot_truk/
 ### 1. Kloning Repositori
 
 ```bash
-git clone [https://github.com/username-kamu/proyek_blindspot_truk.git](https://github.com/username-kamu/proyek_blindspot_truk.git)
+git clone [https://github.com/Azvi27/Tugas_Instrumentasi-Visual_sistem_monitoring_blind_spot.git](https://github.com/Azvi27/Tugas_Instrumentasi-Visual_sistem_monitoring_blind_spot.git)
 cd proyek_blindspot_truk
 
 ```
